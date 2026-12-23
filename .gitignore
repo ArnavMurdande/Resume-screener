@@ -14,3 +14,7 @@ dist/
 
 # Logs
 *.log
+.env.*
+!.env.example
+uploads/
+*.local

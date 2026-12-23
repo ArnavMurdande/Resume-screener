@@ -22,7 +22,7 @@ The system implements a production-grade RAG pipeline to ensure accuracy and pre
 Pipeline:
 1. Extraction: Parse text from PDF/TXT and clean it.
 2. Chunking: Split documents using RecursiveCharacterTextSplitter with overlap.
-3. Embedding: Generate vector embeddings using Gemini text-embedding-004.
+3. Embedding: Generate vector embeddings using Gemini gemini-embedding-001.
 4. Vector Storage: Store embeddings in Supabase (PostgreSQL + pgvector with HNSW index).
 5. Retrieval: Perform cosine similarity search to fetch top-k relevant chunks.
 6. Generation: Gemini Flash generates answers grounded strictly in retrieved context.
@@ -153,7 +153,7 @@ Vector Database:
 
 AI Models:
 - Gemini Flash
-- Gemini text-embedding-004
+- Gemini gemini-embedding-001
 
 ---
 
@@ -164,3 +164,8 @@ Arnav Murdande
 GitHub: https://github.com/ArnavMurdande  
 Portfolio: https://arnavmurdande.com  
 LinkedIn: https://www.linkedin.com/in/arnav-murdande/
+
+
+## Cloud development
+
+See [AGENTS.md](AGENTS.md) for setup, offline checks and test service configuration.

@@ -48,7 +48,7 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 # --- API KEY MANAGEMENT ---
 env_keys = {}
 for key, val in os.environ.items():
-    if key.startswith("GOOGLE_API_KEY"):
+    if key.startswith("GOOGLE_API_KEY") and val.strip():
         clean_val = val.strip().strip('"').strip("'")
         env_keys[key] = clean_val
 
@@ -65,7 +65,7 @@ def get_embedding_with_retry(text: str):
     
     for i, key in enumerate(keys_to_try):
         try:
-            model = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", google_api_key=key)
+            model = GoogleGenerativeAIEmbeddings(model=os.environ.get("GEMINI_EMBEDDING_MODEL", "models/gemini-embedding-001"), google_api_key=key)
             return model.embed_query(text)
         except Exception as e:
             if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
@@ -79,7 +79,7 @@ def get_batch_embeddings_with_retry(texts: List[str]) -> List[List[float]]:
     
     for i, key in enumerate(keys_to_try):
         try:
-            model = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", google_api_key=key)
+            model = GoogleGenerativeAIEmbeddings(model=os.environ.get("GEMINI_EMBEDDING_MODEL", "models/gemini-embedding-001"), google_api_key=key)
             return model.embed_documents(texts)
         except Exception as e:
             if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
@@ -198,7 +198,7 @@ async def extract_structured_data(session_id: str, doc_type: str, filename: str)
         
         for key in keys_to_try:
             try:
-                llm = ChatGoogleGenerativeAI(model="gemini-3-flash-preview", google_api_key=key, model_kwargs={"response_mime_type": "application/json"})
+                llm = ChatGoogleGenerativeAI(model=os.environ.get("GEMINI_CHAT_MODEL", "gemini-3-flash-preview"), google_api_key=key, model_kwargs={"response_mime_type": "application/json"})
                 result = llm.invoke(prompt)
                 
                 # Use Helper
@@ -430,7 +430,7 @@ async def chat_resume(request: ChatRequest):
         # Retry loop for LLM
         for key in API_KEYS:
             try:
-                chat = ChatGoogleGenerativeAI(model="gemini-3-flash-preview", google_api_key=key)
+                chat = ChatGoogleGenerativeAI(model=os.environ.get("GEMINI_CHAT_MODEL", "gemini-3-flash-preview"), google_api_key=key)
                 chain = prompt | chat | StrOutputParser()
                 # Pass context explicitly
                 ans = chain.invoke({"context": context, "history": lc_hist, "q": q})
@@ -536,7 +536,7 @@ async def analyze_match(request: AnalyzeRequest):
         llm_response_json = {}
         for key in API_KEYS:
             try:
-                llm = ChatGoogleGenerativeAI(model="gemini-3-flash-preview", google_api_key=key, model_kwargs={"response_mime_type": "application/json"})
+                llm = ChatGoogleGenerativeAI(model=os.environ.get("GEMINI_CHAT_MODEL", "gemini-3-flash-preview"), google_api_key=key, model_kwargs={"response_mime_type": "application/json"})
                 res = llm.invoke(prompt)
                 
                 # USE HELPER HERE
